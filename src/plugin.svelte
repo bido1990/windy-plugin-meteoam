@@ -49,17 +49,18 @@
     const PROXY = 'https://meteo.gmaestripieri.com';
     const REFRESH_MS = 10 * 60 * 1000;
     const N_FRAMES = 12;
+    const FETCH_TIMEOUT_MS = 15000;
 
     // chiavi = prodotti definiti in PRODUCTS di app.py (meteoam-proxy)
     const PRODUCTS = [
         { key: 'nefo-pisa', label: 'Nefoanalisi Pisa' },
-        { key: 'top-nubi', label: 'Top delle Nubi Italia' },
         { key: 'nefo-roma', label: 'Nefoanalisi Roma' },
         { key: 'nefo-milano', label: 'Nefoanalisi Milano' },
         { key: 'nefo-udine', label: 'Nefoanalisi Udine' },
         { key: 'nefo-cagliari', label: 'Nefoanalisi Cagliari' },
         { key: 'nefo-brindisi', label: 'Nefoanalisi Brindisi' },
         { key: 'nefo-trapani', label: 'Nefoanalisi Trapani' },
+        { key: 'top-nubi', label: 'Top delle Nubi Italia' },
     ];
 
     type Frame = { time: string | null; url: string };
@@ -71,26 +72,48 @@
     let playing = false;
     let playTimer: ReturnType<typeof setInterval> | undefined;
     let refreshTimer: ReturnType<typeof setInterval> | undefined;
+    let loadRequestId = 0;
 
     $: idx = frames.length ? frames.length - 1 - sliderPos : 0;
 
     async function load() {
+        // ogni chiamata ha un numero: le risposte di chiamate superate vengono ignorate
+        const requestId = ++loadRequestId;
+        const selected = product;
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
         error = '';
         stop();
         try {
-            const r = await fetch(`${PROXY}/sat/${product}/frames?n=${N_FRAMES}`);
+            const r = await fetch(`${PROXY}/sat/${selected}/frames?n=${N_FRAMES}`, {
+                signal: controller.signal,
+            });
             if (!r.ok) {
                 throw new Error(`HTTP ${r.status}`);
             }
             const data: Frame[] = await r.json();
+            if (requestId !== loadRequestId) {
+                return; // nel frattempo è stato scelto un altro prodotto o è partita una ricarica
+            }
             if (!data.length) {
                 throw new Error('nessuna immagine disponibile');
             }
             frames = data;
             sliderPos = frames.length - 1; // parte dall'immagine più recente
         } catch (e) {
+            if (requestId !== loadRequestId) {
+                return;
+            }
             frames = [];
-            error = `Proxy non raggiungibile (${e instanceof Error ? e.message : e})`;
+            const reason =
+                e instanceof DOMException && e.name === 'AbortError'
+                    ? `nessuna risposta in ${FETCH_TIMEOUT_MS / 1000} s`
+                    : e instanceof Error
+                      ? e.message
+                      : String(e);
+            error = `Proxy non raggiungibile (${reason})`;
+        } finally {
+            clearTimeout(timeout);
         }
     }
 

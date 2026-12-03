@@ -2,7 +2,7 @@ import type { ExternalPluginConfig } from '@windy/interfaces';
 
 const config: ExternalPluginConfig = {
     name: 'windy-plugin-meteoam',
-    version: '0.1.1',
+    version: '0.1.2',
     icon: '🛰️',
     title: 'MeteoAM Satellite',
     description: 'Nefoanalisi e top delle nubi MeteoAM via meteoam-proxy.',

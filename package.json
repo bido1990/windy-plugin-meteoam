@@ -1,6 +1,6 @@
 {
     "name": "windy-plugin-meteoam",
-    "version": "0.1.1",
+    "version": "0.1.2",
     "description": "Windy plugin: immagini satellitari MeteoAM (Nefoanalisi, Top delle nubi) via meteoam-proxy",
     "main": "dist/plugin.min.js",
     "type": "module",
