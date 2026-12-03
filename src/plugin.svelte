@@ -168,12 +168,11 @@
     }
     img {
         display: block;
-        width: 100%;
-        max-width: 400px;
+        // 400px = 2x esatto dell'originale 200x200: pixel tutti uguali
+        width: 400px;
+        max-width: 100%;
         margin: 0 auto;
         border-radius: 6px;
-        // immagini sorgente 200x200: pixel netti invece di sfocati
-        image-rendering: pixelated;
     }
     input[type='range'] {
         width: 100%;
