@@ -91,6 +91,3 @@ Richiede il secret di repository `WINDY_API_KEY`.
 
 Immagini satellitari: Aeronautica Militare, [meteoam.it](https://www.meteoam.it). Se le immagini non si caricano o compare "Proxy non raggiungibile", il problema riguarda il proxy e non MeteoAM o Windy.
 
-## Contatti
-
-Guido Maestripieri, tramite le [issue](https://github.com/bido1990/windy-plugin-meteoam/issues) di questo repository.
