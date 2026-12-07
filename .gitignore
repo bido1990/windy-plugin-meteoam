@@ -10,3 +10,4 @@ package-lock.json
 *.log
 dist/*
 
+__pycache__/

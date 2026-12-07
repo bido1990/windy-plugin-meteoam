@@ -1,0 +1,32 @@
+# Esempio di deploy di meteoam-proxy (generico, senza reverse proxy).
+# Per l'uso dal plugin Windy il servizio va esposto in HTTPS (es. dietro Traefik o Caddy):
+# windy.com e' in HTTPS e il browser blocca le chiamate verso un indirizzo HTTP.
+services:
+  meteoam-proxy:
+    image: gmaestripieri/meteoam-proxy:latest
+    # in alternativa, per buildare in locale da questa cartella:
+    # build: .
+    container_name: meteoam-proxy
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    mem_limit: 256m
+    environment:
+      TZ: Europe/Rome
+      LIST_TTL: "300"               # secondi di cache dell'elenco immagini
+      RENDITION: "native"           # "native" oppure "Medium"
+      ALLOWED_ORIGINS: "*"          # dati pubblici in sola lettura
+      DEBUG: "0"                    # "1" abilita /debug/{product}
+    ports:
+      - 8090:8000
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=5)"]
+      interval: 60s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
